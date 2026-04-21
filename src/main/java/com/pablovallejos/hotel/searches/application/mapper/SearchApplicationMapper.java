@@ -1,4 +1,4 @@
-package com.pablovallejos.hotel.searches.infrastructure.mapper;
+package com.pablovallejos.hotel.searches.application.mapper;
 
 import com.pablovallejos.hotel.searches.application.port.in.command.RegisterSearchCommand;
 import com.pablovallejos.hotel.searches.domain.model.Search;

@@ -1,6 +1,7 @@
 package com.pablovallejos.hotel.searches.domain.model;
 
 import com.pablovallejos.hotel.searches.domain.exception.AdultRequiredException;
+import com.pablovallejos.hotel.searches.domain.exception.InvalidAgeException;
 import com.pablovallejos.hotel.searches.domain.exception.InvalidCheckInDateException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -42,20 +43,23 @@ class SearchTest {
     @DisplayName("Debe lanzar InvalidCheckInDateException si checkIn es igual a checkOut")
     void shouldThrowExceptionWhenDatesAreSame() {
         LocalDate date = LocalDate.now().plusDays(1);
-        assertThatThrownBy(() -> new Search("id", "hotel", date, date, List.of(30)))
+        List<Integer> ages = List.of(30);
+        assertThatThrownBy(() -> new Search("id", "hotel", date, date, ages))
                 .isInstanceOf(InvalidCheckInDateException.class);
     }
 
     @Test
     @DisplayName("Debe crear lista vacía pero fallar por falta de adultos si se pasa lista vacía o null")
     void shouldFailWhenAgesAreEmptyOrNull() {
-        assertThatThrownBy(() -> new Search("id", "h", LocalDate.now(), LocalDate.now().plusDays(1), null))
+        LocalDate checkIn = LocalDate.now();
+        LocalDate checkOut = checkIn.plusDays(1);
+        assertThatThrownBy(() -> new Search("id", "h", checkIn, checkOut, null))
                 .isInstanceOf(AdultRequiredException.class);
 
-        assertThatThrownBy(() -> new Search("id", "h", LocalDate.now(), LocalDate.now().plusDays(1), List.of()))
+        List<Integer> emptyAges = List.of();
+        assertThatThrownBy(() -> new Search("id", "h", checkIn, checkOut, emptyAges))
                 .isInstanceOf(AdultRequiredException.class);
     }
-    
 
     @Test
     @DisplayName("No debe fallar la validación de fechas si alguna es null")
@@ -74,5 +78,17 @@ class SearchTest {
         List<Integer> searchAges = search.getAges();
         assertThatThrownBy(() -> searchAges.add(30))
                 .isInstanceOf(UnsupportedOperationException.class);
+    }
+
+    @Test
+    @DisplayName("Debe lanzar InvalidAgeException si alguna edad es negativa")
+    void shouldThrowExceptionWhenAgeIsNegative() {
+        LocalDate checkIn = LocalDate.now().plusDays(1);
+        LocalDate checkOut = LocalDate.now().plusDays(5);
+        List<Integer> invalidAges = List.of(30, -1);
+
+        assertThatThrownBy(() -> new Search("id", "hotel", checkIn, checkOut, invalidAges))
+                .isInstanceOf(InvalidAgeException.class)
+                .hasMessage("La edad de los viajeros no puede ser negativa.");
     }
 }

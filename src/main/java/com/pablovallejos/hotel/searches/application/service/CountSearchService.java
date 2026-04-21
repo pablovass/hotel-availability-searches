@@ -2,19 +2,19 @@ package com.pablovallejos.hotel.searches.application.service;
 
 import com.pablovallejos.hotel.searches.application.port.in.CountSearchUseCase;
 import com.pablovallejos.hotel.searches.application.port.in.SearchStatistics;
-import com.pablovallejos.hotel.searches.application.port.out.SearchRepositoryPort;
 import com.pablovallejos.hotel.searches.domain.exception.SearchNotFoundException;
 import com.pablovallejos.hotel.searches.domain.model.Search;
-import lombok.RequiredArgsConstructor;
+import com.pablovallejos.hotel.searches.domain.port.out.SearchRepositoryPort;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
 
 @Slf4j
-@Service
-@RequiredArgsConstructor
 public class CountSearchService implements CountSearchUseCase {
 
     private final SearchRepositoryPort repository;
+
+    public CountSearchService(SearchRepositoryPort repository) {
+        this.repository = repository;
+    }
 
     @Override
     public SearchStatistics getSearchStatistics(final String searchId) {

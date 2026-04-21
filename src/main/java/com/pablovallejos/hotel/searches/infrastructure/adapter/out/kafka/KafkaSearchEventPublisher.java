@@ -2,7 +2,7 @@ package com.pablovallejos.hotel.searches.infrastructure.adapter.out.kafka;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.pablovallejos.hotel.searches.application.port.out.SearchEventPublisherPort;
+import com.pablovallejos.hotel.searches.domain.port.out.SearchEventPublisherPort;
 import com.pablovallejos.hotel.searches.domain.model.Search;
 import com.pablovallejos.hotel.searches.infrastructure.adapter.common.event.SearchEvent;
 import com.pablovallejos.hotel.searches.infrastructure.mapper.SearchKafkaMapper;

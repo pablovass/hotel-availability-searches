@@ -1,5 +1,7 @@
 package com.pablovallejos.hotel.searches.infrastructure.exception;
 
+import com.pablovallejos.hotel.searches.domain.exception.AdultRequiredException;
+import com.pablovallejos.hotel.searches.domain.exception.InvalidAgeException;
 import com.pablovallejos.hotel.searches.domain.exception.InvalidCheckInDateException;
 import com.pablovallejos.hotel.searches.domain.exception.SearchNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
@@ -22,6 +24,7 @@ import java.util.Locale;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -45,9 +48,11 @@ class GlobalExceptionHandlerTest {
 
         ProblemDetail result = exceptionHandler.handleInvalidCheckInDate(ex);
 
-        assertThat(result.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST.value());
-        assertThat(result.getTitle()).isEqualTo("Rango de Fechas Inv\u00e1lido");
-        assertThat(result.getProperties()).containsKey("timestamp");
+        assertAll("InvalidCheckInDate response",
+            () -> assertThat(result.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST.value()),
+            () -> assertThat(result.getTitle()).isEqualTo("Rango de Fechas Inv\u00e1lido"),
+            () -> assertThat(result.getProperties()).containsKey("timestamp")
+        );
     }
 
     @Test
@@ -59,9 +64,11 @@ class GlobalExceptionHandlerTest {
 
         ProblemDetail result = exceptionHandler.handleSearchNotFound(ex);
 
-        assertThat(result.getStatus()).isEqualTo(HttpStatus.NOT_FOUND.value());
-        assertThat(result.getDetail()).contains("search-123");
-        assertThat(result.getTitle()).isEqualTo("B\u00fasqueda No Encontrada");
+        assertAll("SearchNotFound response",
+            () -> assertThat(result.getStatus()).isEqualTo(HttpStatus.NOT_FOUND.value()),
+            () -> assertThat(result.getDetail()).contains("search-123"),
+            () -> assertThat(result.getTitle()).isEqualTo("B\u00fasqueda No Encontrada")
+        );
     }
 
     @Test
@@ -75,9 +82,11 @@ class GlobalExceptionHandlerTest {
 
         ProblemDetail result = exceptionHandler.handleGenericException(ex);
 
-        assertThat(result.getStatus()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR.value());
-        assertThat(result.getTitle()).isEqualTo("Error Interno del Servidor");
-        assertThat(result.getDetail()).isEqualTo("Ha ocurrido un error inesperado.");
+        assertAll("GenericException response",
+            () -> assertThat(result.getStatus()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR.value()),
+            () -> assertThat(result.getTitle()).isEqualTo("Error Interno del Servidor"),
+            () -> assertThat(result.getDetail()).isEqualTo("Ha ocurrido un error inesperado.")
+        );
     }
 
     @Test
@@ -100,9 +109,11 @@ class GlobalExceptionHandlerTest {
 
         ProblemDetail result = exceptionHandler.handleMissingServletRequestParameter(ex);
 
-        assertThat(result.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST.value());
-        assertThat(result.getDetail()).contains("'searchId'");
-        assertThat(result.getTitle()).isEqualTo("Par\u00e1metro Requerido Ausente");
+        assertAll("MissingParameter response",
+            () -> assertThat(result.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST.value()),
+            () -> assertThat(result.getDetail()).contains("'searchId'"),
+            () -> assertThat(result.getTitle()).isEqualTo("Par\u00e1metro Requerido Ausente")
+        );
     }
 
     @Test
@@ -132,9 +143,11 @@ class GlobalExceptionHandlerTest {
 
         ProblemDetail result = exceptionHandler.handleValidationException(ex);
 
-        assertThat(result.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST.value());
-        assertThat(result.getDetail()).isEqualTo("hotelId: no puede ser nulo");
-        assertThat(result.getTitle()).isEqualTo("Error de Validaci\u00f3n");
+        assertAll("ValidationException response",
+            () -> assertThat(result.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST.value()),
+            () -> assertThat(result.getDetail()).isEqualTo("hotelId: no puede ser nulo"),
+            () -> assertThat(result.getTitle()).isEqualTo("Error de Validaci\u00f3n")
+        );
     }
 
     @Test
@@ -146,7 +159,41 @@ class GlobalExceptionHandlerTest {
 
         ProblemDetail result = exceptionHandler.handleDateTimeParseException(ex);
 
-        assertThat(result.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST.value());
-        assertThat(result.getTitle()).isEqualTo("Rango de Fechas Inv\u00e1lido");
+        assertAll("DateTimeParseException response",
+            () -> assertThat(result.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST.value()),
+            () -> assertThat(result.getTitle()).isEqualTo("Rango de Fechas Inv\u00e1lido")
+        );
+    }
+
+    @Test
+    @DisplayName("Debe manejar AdultRequiredException con 400")
+    void handleAdultRequired_ShouldReturn400() {
+        AdultRequiredException ex = new AdultRequiredException();
+        when(messageSource.getMessage(eq("error.adult_required.title"), any(), any(Locale.class)))
+                .thenReturn("Adulto Requerido");
+        when(messageSource.getMessage(eq("error.adult_required.detail"), any(), any(Locale.class)))
+                .thenReturn("Al menos un hu\u00e9sped debe ser mayor de 18 a\u00f1os.");
+
+        ProblemDetail result = exceptionHandler.handleAdultRequired(ex);
+
+        assertAll("AdultRequired response",
+            () -> assertThat(result.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST.value()),
+            () -> assertThat(result.getTitle()).isEqualTo("Adulto Requerido"),
+            () -> assertThat(result.getDetail()).isEqualTo("Al menos un hu\u00e9sped debe ser mayor de 18 a\u00f1os.")
+        );
+    }
+
+    @Test
+    @DisplayName("Debe manejar InvalidAgeException con 400")
+    void handleInvalidAge_ShouldReturn400() {
+        InvalidAgeException ex = new InvalidAgeException();
+
+        ProblemDetail result = exceptionHandler.handleInvalidAge(ex);
+
+        assertAll("InvalidAge response",
+            () -> assertThat(result.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST.value()),
+            () -> assertThat(result.getTitle()).isEqualTo("Edad Inv\u00e1lida"),
+            () -> assertThat(result.getDetail()).isEqualTo("La edad de los viajeros no puede ser negativa.")
+        );
     }
 }
