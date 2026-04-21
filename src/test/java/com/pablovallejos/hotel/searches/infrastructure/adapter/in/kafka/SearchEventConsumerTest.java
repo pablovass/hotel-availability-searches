@@ -2,8 +2,9 @@ package com.pablovallejos.hotel.searches.infrastructure.adapter.in.kafka;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.pablovallejos.hotel.searches.application.port.out.SearchRepositoryPort;
+
 import com.pablovallejos.hotel.searches.domain.model.Search;
+import com.pablovallejos.hotel.searches.domain.port.out.SearchRepositoryPort;
 import com.pablovallejos.hotel.searches.infrastructure.adapter.common.event.SearchEvent;
 import com.pablovallejos.hotel.searches.infrastructure.mapper.SearchKafkaMapper;
 import org.junit.jupiter.api.DisplayName;

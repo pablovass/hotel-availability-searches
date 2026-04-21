@@ -1,4 +1,4 @@
-package com.pablovallejos.hotel.searches.application.port.out;
+package com.pablovallejos.hotel.searches.domain.port.out;
 
 import com.pablovallejos.hotel.searches.domain.model.Search;
 import java.util.Optional;

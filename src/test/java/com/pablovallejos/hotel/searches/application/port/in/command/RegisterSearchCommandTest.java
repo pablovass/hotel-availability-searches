@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import java.time.LocalDate;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -21,12 +22,13 @@ class RegisterSearchCommandTest {
                 LocalDate.now().plusDays(1),
                 ages);
 
-        assertThat(command.hotelId()).isEqualTo("hotel-1");
-        assertThat(command.ages()).containsExactly(25, 30);
-
-        // Verificar inmutabilidad (List.copyOf)
-        assertThatThrownBy(() -> command.ages().add(40))
-                .isInstanceOf(UnsupportedOperationException.class);
+        List<Integer> commandAges = command.ages();
+        assertAll("Propiedades del comando",
+            () -> assertThat(command.hotelId()).isEqualTo("hotel-1"),
+            () -> assertThat(command.ages()).containsExactly(25, 30),
+            () -> assertThatThrownBy(() -> commandAges.add(40))
+                    .isInstanceOf(UnsupportedOperationException.class)
+        );
     }
 
     @Test

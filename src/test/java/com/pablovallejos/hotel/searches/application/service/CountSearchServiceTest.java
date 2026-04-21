@@ -1,9 +1,10 @@
 package com.pablovallejos.hotel.searches.application.service;
 
 import com.pablovallejos.hotel.searches.application.port.in.SearchStatistics;
-import com.pablovallejos.hotel.searches.application.port.out.SearchRepositoryPort;
+
 import com.pablovallejos.hotel.searches.domain.exception.SearchNotFoundException;
 import com.pablovallejos.hotel.searches.domain.model.Search;
+import com.pablovallejos.hotel.searches.domain.port.out.SearchRepositoryPort;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

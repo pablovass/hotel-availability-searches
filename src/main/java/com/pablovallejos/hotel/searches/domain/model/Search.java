@@ -1,6 +1,7 @@
 package com.pablovallejos.hotel.searches.domain.model;
 
 import com.pablovallejos.hotel.searches.domain.exception.AdultRequiredException;
+import com.pablovallejos.hotel.searches.domain.exception.InvalidAgeException;
 import com.pablovallejos.hotel.searches.domain.exception.InvalidCheckInDateException;
 import lombok.Getter;
 
@@ -18,17 +19,24 @@ public class Search {
 
     public Search(String searchId, String hotelId, LocalDate checkIn, LocalDate checkOut, List<Integer> ages) {
         validateDates(checkIn, checkOut);
+        validateAges(ages);
         validateAdultPresence(ages);
         this.searchId = searchId;
         this.hotelId = hotelId;
         this.checkIn = checkIn;
         this.checkOut = checkOut;
-        this.ages = ages != null ? List.copyOf(ages) : List.of();
+        this.ages = List.copyOf(ages);
     }
 
     private void validateDates(LocalDate checkIn, LocalDate checkOut) {
         if (checkIn != null && checkOut != null && !checkIn.isBefore(checkOut)) {
             throw new InvalidCheckInDateException();
+        }
+    }
+
+    private void validateAges(List<Integer> ages) {
+        if (ages != null && ages.stream().anyMatch(age -> age < 0)) {
+            throw new InvalidAgeException();
         }
     }
 

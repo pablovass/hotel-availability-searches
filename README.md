@@ -10,21 +10,22 @@ Microservicio desarrollado con **Spring Boot 3.5.x + Java 21**, diseñado bajo l
 ```bash
 src/main/java/com/pablovallejos/hotel/searches/
 ├── domain/
-│   ├── model/Search.java               # Entidad de Dominio  (Validación de invariantes)
+│   ├── model/Search.java               # Entidad de Dominio (Validación de invariantes)
+│   ├── port/out/                       # Puertos de Salida (RepositoryPort, PublisherPort)
 │   └── exception/                      # Excepciones de Negocio (Custom)
 ├── application/
+│   ├── mapper/                         # Mapeo de Aplicación 
 │   ├── port/in/command/                # RegisterSearchCommand (Patrón Command)
 │   ├── port/in/                        # Puertos de Entrada (SearchUseCase, etc.)
-│   ├── port/out/                       # Puertos de Salida (RepositoryPort, PublisherPort)
-│   └── service/                        # Servicios de Aplicación (Orquestación Limpia)
+│   └── service/                        # Servicios de Aplicación (POJOs puros, sin Spring)
 └── infrastructure/
     ├── adapter/in/web/                 # Controlador REST + Swagger en Español
     ├── adapter/in/kafka/               # Consumidor asíncrono con Hilos Virtuales
     ├── adapter/out/kafka/              # Publicador de eventos desacoplado
     ├── adapter/out/persistence/        # Adaptador JPA + H2 nativo
     ├── adapter/common/event/           # Contratos de Mensajería (DTOs de Kafka)
-    ├── mapper/                         # Mapeo estratégico entre capas (MapStruct 1.6.3)
-    └── config/                         # Configuración de Kafka e Hilos Virtuales
+    ├── mapper/                         # Mapeo de Infraestructura 
+    └── config/                         # Configuración central (Service Registry, Kafka, Hilos)
 ```
 
 ---

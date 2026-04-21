@@ -1,10 +1,11 @@
 package com.pablovallejos.hotel.searches.application.service;
 
 import com.pablovallejos.hotel.searches.application.port.in.command.RegisterSearchCommand;
-import com.pablovallejos.hotel.searches.application.port.out.SearchEventPublisherPort;
+
 import com.pablovallejos.hotel.searches.domain.exception.InvalidCheckInDateException;
 import com.pablovallejos.hotel.searches.domain.model.Search;
-import com.pablovallejos.hotel.searches.infrastructure.mapper.SearchApplicationMapper;
+import com.pablovallejos.hotel.searches.domain.port.out.SearchEventPublisherPort;
+import com.pablovallejos.hotel.searches.application.mapper.SearchApplicationMapper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -61,7 +62,8 @@ class SearchServiceTest {
     void domainValidationShouldFailForInvalidDates() {
         LocalDate checkIn = LocalDate.of(2023, 12, 25);
         LocalDate checkOut = LocalDate.of(2023, 12, 20);
-        assertThatThrownBy(() -> new Search(null, "H001", checkIn, checkOut, List.of(30)))
+        List<Integer> ages = List.of(30);
+        assertThatThrownBy(() -> new Search(null, "H001", checkIn, checkOut, ages))
                 .isInstanceOf(InvalidCheckInDateException.class)
                 .hasMessage("La fecha de check-in debe ser estrictamente anterior a la de check-out");
     }

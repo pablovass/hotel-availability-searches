@@ -15,8 +15,12 @@ import java.util.List;
 @Mapper(componentModel = "spring")
 public abstract class SearchMapper {
 
-    @Autowired
     protected ObjectMapper objectMapper;
+
+    @Autowired
+    public void setObjectMapper(ObjectMapper objectMapper) {
+        this.objectMapper = objectMapper;
+    }
 
     public SearchEntity toEntity(Search search) {
         if (search == null) {

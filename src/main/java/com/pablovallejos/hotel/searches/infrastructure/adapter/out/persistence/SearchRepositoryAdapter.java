@@ -1,6 +1,6 @@
 package com.pablovallejos.hotel.searches.infrastructure.adapter.out.persistence;
 
-import com.pablovallejos.hotel.searches.application.port.out.SearchRepositoryPort;
+import com.pablovallejos.hotel.searches.domain.port.out.SearchRepositoryPort;
 import com.pablovallejos.hotel.searches.domain.model.Search;
 import com.pablovallejos.hotel.searches.infrastructure.mapper.SearchMapper;
 import lombok.RequiredArgsConstructor;

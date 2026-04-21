@@ -4,6 +4,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import java.time.format.DateTimeParseException;
 
 import com.pablovallejos.hotel.searches.domain.exception.AdultRequiredException;
+import com.pablovallejos.hotel.searches.domain.exception.InvalidAgeException;
 import com.pablovallejos.hotel.searches.domain.exception.InvalidCheckInDateException;
 import com.pablovallejos.hotel.searches.domain.exception.SearchNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +28,8 @@ import java.util.stream.Collectors;
 public class GlobalExceptionHandler {
 
     private final MessageSource messageSource;
+    private static final  String TIMESTAMP = "timestamp";
+
 
     @ExceptionHandler(AdultRequiredException.class)
     public ProblemDetail handleAdultRequired(final AdultRequiredException ex) {
@@ -35,7 +38,7 @@ public class GlobalExceptionHandler {
         final ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
                 getMessage("error.adult_required.detail"));
         problem.setTitle(getMessage("error.adult_required.title"));
-        problem.setProperty("timestamp", Instant.now());
+        problem.setProperty(TIMESTAMP, Instant.now());
         return problem;
     }
 
@@ -49,7 +52,7 @@ public class GlobalExceptionHandler {
 
         final ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, detail);
         problem.setTitle(getMessage("error.validation.title"));
-        problem.setProperty("timestamp", Instant.now());
+        problem.setProperty(TIMESTAMP, Instant.now());
         return problem;
     }
 
@@ -59,7 +62,17 @@ public class GlobalExceptionHandler {
 
         final ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
         problem.setTitle(getMessage("error.invalid_dates.title"));
-        problem.setProperty("timestamp", Instant.now());
+        problem.setProperty(TIMESTAMP, Instant.now());
+        return problem;
+    }
+
+    @ExceptionHandler(InvalidAgeException.class)
+    public ProblemDetail handleInvalidAge(final InvalidAgeException ex) {
+        log.warn("Edad inválida: {}", ex.getMessage());
+
+        final ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+        problem.setTitle("Edad Inv\u00e1lida");
+        problem.setProperty(TIMESTAMP, Instant.now());
         return problem;
     }
 
@@ -69,7 +82,7 @@ public class GlobalExceptionHandler {
 
         final ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
         problem.setTitle(getMessage("error.not_found.title"));
-        problem.setProperty("timestamp", Instant.now());
+        problem.setProperty(TIMESTAMP, Instant.now());
         return problem;
     }
 
@@ -116,7 +129,7 @@ public class GlobalExceptionHandler {
         final ProblemDetail problem = ProblemDetail.forStatusAndDetail(
                 HttpStatus.INTERNAL_SERVER_ERROR, getMessage("error.internal.detail"));
         problem.setTitle(getMessage("error.internal.title"));
-        problem.setProperty("timestamp", Instant.now());
+        problem.setProperty(TIMESTAMP, Instant.now());
         return problem;
     }
 
